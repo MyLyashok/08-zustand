@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { fetchNotes } from '@/lib/api';
 import NoteList from '@/components/NoteList/NoteList';
-import NoteForm from '@/components/NoteForm/NoteForm';
 import SearchBox from '@/components/SearchBox/SearchBox';
 import Pagination from '@/components/Pagination/Pagination';
-import Modal from '@/components/Modal/Modal';
 import css from './NotesPage.module.css';
 
 interface NotesClientProps {
@@ -33,20 +32,16 @@ function useDebounce<T>(value: T, delay: number): T {
 export default function NotesClient({ tag }: NotesClientProps) {
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const debouncedSearch = useDebounce(search, 500);
     const prevTagRef = useRef(tag);
-    useEffect(() => {
 
+    useEffect(() => {
         if (prevTagRef.current !== tag) {
             setPage(1);
             prevTagRef.current = tag;
         }
     }, [tag]);
-
-    const handleOpenModal = () => setIsModalOpen(true);
-    const handleCloseModal = () => setIsModalOpen(false);
 
     const { data, isLoading, isError } = useQuery({
         queryKey: ['notes', debouncedSearch, page, tag],
@@ -68,9 +63,9 @@ export default function NotesClient({ tag }: NotesClientProps) {
             <div className={css.container}>
                 <div className={css.topBar}>
                     <h1 className={css.title}>My Notes</h1>
-                    <button type="button" onClick={handleOpenModal} className={css.createBtn}>
-                        Create Note
-                    </button>
+                    <Link href="/notes/action/create" className={css.createBtn}>
+                        Create Note +
+                    </Link>
                 </div>
 
                 <SearchBox value={search} onChange={handleSearchChange} />
@@ -89,12 +84,6 @@ export default function NotesClient({ tag }: NotesClientProps) {
                             />
                         )}
                     </>
-                )}
-
-                {isModalOpen && (
-                    <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
-                        <NoteForm onClose={handleCloseModal} />
-                    </Modal>
                 )}
             </div>
         </main>
